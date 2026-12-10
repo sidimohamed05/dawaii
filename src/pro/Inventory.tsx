@@ -7,9 +7,6 @@ import { matchesMedicine } from '../lib/medicines'
 import { supabase } from '../lib/supabase'
 import { LOW_STOCK, type InventoryRow, type Medicine } from '../lib/types'
 
-const stepBtn =
-  'inline-flex h-10 w-12 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-fg hover:border-fg-muted disabled:cursor-not-allowed disabled:opacity-40'
-
 const BarcodeScanner = lazy(() => import('./BarcodeScanner'))
 
 export default function Inventory({ pharmacyId }: { pharmacyId: string }) {
@@ -160,15 +157,15 @@ export default function Inventory({ pharmacyId }: { pharmacyId: string }) {
 
                 <div className="flex items-center gap-2">
                   <button type="button" aria-label={`إنقاص ${m.name}`} disabled={busy || q === 0}
-                    onClick={() => setQty(m.id, q - 1)} className={stepBtn}>
-                    <Minus aria-hidden size={20} strokeWidth={2.25} className="text-fg" />
+                    onClick={() => setQty(m.id, q - 1)} className={`${btnOutline} size-10 p-0`}>
+                    <Minus aria-hidden className="size-4" />
                   </button>
                   <span className="w-10 text-center text-lg font-semibold" aria-label={`الكمية ${q}`}>
                     <RollingNumber value={q} />
                   </span>
                   <button type="button" aria-label={`زيادة ${m.name}`} disabled={busy}
-                    onClick={() => setQty(m.id, q + 1)} className={stepBtn}>
-                    <Plus aria-hidden size={20} strokeWidth={2.25} className="text-fg" />
+                    onClick={() => setQty(m.id, q + 1)} className={`${btnOutline} size-10 p-0`}>
+                    <Plus aria-hidden className="size-4" />
                   </button>
                   <button type="button" disabled={busy || q === 0} onClick={() => sell(m.id)}
                     className={`${btnPrimary} ms-auto py-2 sm:ms-2`}>
