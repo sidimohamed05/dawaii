@@ -5,7 +5,7 @@ import {
 } from 'react'
 import CitizenMap, { type Insets, type MapHandle } from '../citizen/CitizenMap'
 import PharmacyCard, { type PublicPharmacy } from '../citizen/PharmacyCard'
-import { openPharmaciesLabel } from '../lib/arabic'
+import { openPharmaciesNoun } from '../lib/arabic'
 import { arError } from '../lib/errors'
 import { matchesMedicine } from '../lib/medicines'
 import { reducedMotion } from '../lib/motion'
@@ -21,8 +21,8 @@ const PEEK = 0.42 // ارتفاع الـ sheet المطوي من ارتفاع ا
 
 function Logo() {
   return (
-    <span aria-hidden className="grid size-8 place-items-center rounded-lg bg-primary">
-      <svg viewBox="0 0 24 24" className="size-4"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z" fill="#fff" /></svg>
+    <span aria-hidden className="grid size-10 place-items-center rounded-xl bg-white shadow-[0_4px_12px_-2px_rgb(0_0_0/0.25)]">
+      <svg viewBox="0 0 24 24" className="size-5"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z" fill="#0F5A3F" /></svg>
     </span>
   )
 }
@@ -271,23 +271,29 @@ export default function Citizen() {
 
       {/* الشريط العلوي العائم */}
       <div ref={barRef} className="absolute inset-x-3 top-3 z-20 lg:inset-x-auto lg:start-3 lg:w-[400px]">
-        <div className="rounded-xl border border-line bg-surface p-3 shadow-[0_1px_3px_rgb(28_28_26/0.06)]">
-          <div className="flex items-center gap-2.5">
+        <div className="overflow-hidden rounded-2xl shadow-[0_18px_40px_-14px_rgb(10_61_43/0.6),0_2px_6px_rgb(10_61_43/0.18)]">
+          <div className="bg-linear-to-br from-primary to-primary-deep px-4 pb-4 pt-4 text-white">
+          <div className="flex items-center gap-3">
             <Logo />
-            <p className="text-lg font-bold text-primary">دوائي</p>
-            <span className="ms-auto inline-flex items-center gap-1.5 text-xs font-medium text-open">
+            <p className="text-3xl font-bold leading-none tracking-tight">دوائي</p>
+            <span className="ms-auto inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white ring-1 ring-inset ring-white/20">
               <span className="live-dot" aria-hidden /> مباشر
             </span>
           </div>
-          <p aria-live="polite" className="mt-1.5 text-sm text-fg-muted">
-            <span key={openTotal} className="fade-in inline-block font-semibold text-fg">
-              {loaded ? openPharmaciesLabel(openTotal) : 'جارٍ التحميل…'}
-            </span>
-            <span> · نواكشوط</span>
+          <p aria-live="polite" className="mt-3 flex items-baseline gap-2">
+            {loaded ? (
+              <span key={openTotal} className="fade-in inline-flex items-baseline gap-2">
+                <span className="text-4xl font-bold leading-none tabular-nums text-accent">{openTotal}</span>
+                <span className="text-base font-semibold">{openPharmaciesNoun(openTotal)}</span>
+              </span>
+            ) : (
+              <span className="text-base font-semibold">جارٍ التحميل…</span>
+            )}
+            <span className="text-sm text-white/60">· نواكشوط</span>
           </p>
 
-          <div className="relative mt-3">
-            <Search aria-hidden className="pointer-events-none absolute inset-y-0 start-3 my-auto size-5 text-fg-muted" />
+          <div className="relative mt-4">
+            <Search aria-hidden className="pointer-events-none absolute inset-y-0 start-4 my-auto size-6 text-primary" />
             <input
               type="search"
               role="combobox"
@@ -296,7 +302,7 @@ export default function Citizen() {
               aria-autocomplete="list"
               aria-label="ابحث عن دواء"
               placeholder="ابحث عن دواء… مثلاً Doliprane"
-              className="w-full rounded-lg border border-line bg-bg py-3 ps-10 pe-10 text-base outline-none transition-colors focus:border-primary focus:bg-surface focus:ring-2 focus:ring-accent/40"
+              className="h-14 w-full rounded-2xl border-0 bg-white ps-13 pe-12 text-lg font-medium text-fg shadow-[0_8px_24px_-8px_rgb(0_0_0/0.35)] outline-none transition-shadow placeholder:font-normal placeholder:text-fg-muted/80 focus:ring-4 focus:ring-accent/50"
               value={query}
               onChange={(e) => { setQuery(e.target.value); setSuggestOpen(true); if (medicine) selectMedicine(null) }}
               onFocus={() => setSuggestOpen(true)}
@@ -307,17 +313,18 @@ export default function Citizen() {
             />
             {query && (
               <button type="button" aria-label="مسح البحث" onClick={clear}
-                className="absolute inset-y-0 end-2 my-auto grid size-8 place-items-center rounded-md text-fg-muted hover:bg-line/60">
+                className="absolute inset-y-0 end-3 my-auto grid size-9 place-items-center rounded-full bg-bg text-fg hover:bg-line">
                 <X aria-hidden className="size-4" />
               </button>
             )}
           </div>
+          </div>
 
           {suggestions.length > 0 && (
-            <ul id="med-suggestions" role="listbox" className="fade-in mt-1 max-h-72 overflow-auto">
+            <ul id="med-suggestions" role="listbox" className="fade-in max-h-72 overflow-auto bg-surface p-2">
               {suggestions.map((m) => (
                 <li key={m.id} role="option" aria-selected={false}>
-                  <button type="button" onClick={() => choose(m)} className="block w-full rounded-md px-3 py-2 text-start hover:bg-bg">
+                  <button type="button" onClick={() => choose(m)} className="block w-full rounded-xl px-3 py-2.5 text-start hover:bg-accent-soft">
                     <span dir="ltr" className="font-medium">{m.name}</span>
                     <span dir="ltr" className="block text-sm text-fg-muted">{m.dci} · {m.form}</span>
                   </button>
@@ -326,7 +333,7 @@ export default function Citizen() {
             </ul>
           )}
           {query.trim() && suggestOpen && suggestions.length === 0 && !medicine && (
-            <p className="px-3 pt-2 text-sm text-fg-muted">لا يوجد دواء بهذا الاسم في الكتالوج.</p>
+            <p className="bg-surface px-4 py-3 text-sm text-fg-muted">لا يوجد دواء بهذا الاسم في الكتالوج.</p>
           )}
         </div>
 
