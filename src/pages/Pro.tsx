@@ -1,13 +1,16 @@
 import { LogOut } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { btnOutline, card } from '../components/ui'
+import RollingNumber from '../components/RollingNumber'
+import { btnOutline } from '../components/ui'
+
+const glass = 'rounded-2xl bg-white/10 p-3 ring-1 ring-inset ring-white/20 backdrop-blur-md'
 import { arError } from '../lib/errors'
 import { supabase } from '../lib/supabase'
 import type { Pharmacy } from '../lib/types'
 import { useSession } from '../lib/useSession'
 import AuthForm from '../pro/AuthForm'
 import CreatePharmacy from '../pro/CreatePharmacy'
-import Inventory from '../pro/Inventory'
+import Inventory, { type StockStats } from '../pro/Inventory'
 import OpenToggle from '../pro/OpenToggle'
 
 export default function Pro() {
@@ -41,6 +44,7 @@ export default function Pro() {
 function ProHome({ userId }: { userId: string }) {
   const [pharmacy, setPharmacy] = useState<Pharmacy | null | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
+  const [stats, setStats] = useState<StockStats | null>(null)
 
   useEffect(() => {
     supabase.from('pharmacies').select('*').eq('owner_id', userId).maybeSingle()
@@ -56,14 +60,37 @@ function ProHome({ userId }: { userId: string }) {
 
   return (
     <div className="space-y-4">
-      <section className={card}>
-        <h1 className="text-2xl font-semibold">{pharmacy.name}</h1>
-        <p className="text-fg-muted">
+      <section className="overflow-hidden rounded-3xl bg-linear-to-br from-primary to-primary-deep p-5 text-white shadow-[0_24px_48px_-20px_rgb(10_61_43/0.8)] sm:p-6">
+        <p className="text-sm font-medium text-accent">صيدليتي</p>
+        <h1 className="mt-1 text-4xl font-bold leading-tight tracking-tight sm:text-5xl">{pharmacy.name}</h1>
+        <p className="mt-1 text-white/75">
           {pharmacy.quartier} · <span dir="ltr">{pharmacy.phone}</span>
         </p>
+
+        <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
+          <div className={glass}>
+            <p className="text-xs text-white/70">الحالة</p>
+            <p key={String(pharmacy.is_open)} className="fade-in mt-1 flex items-center gap-1.5 text-lg font-bold">
+              {pharmacy.is_open && <span className="live-dot" aria-hidden />}
+              {pharmacy.is_open ? 'مفتوحة' : 'مغلقة'}
+            </p>
+          </div>
+          <div className={glass}>
+            <p className="text-xs text-white/70">الأدوية</p>
+            <p className="mt-1 text-2xl font-bold leading-none"><RollingNumber value={stats?.total ?? 0} /></p>
+          </div>
+          <div className={glass}>
+            <p className="text-xs text-white/70">قليل / نفد</p>
+            <p className="mt-1 text-2xl font-bold leading-none">
+              <RollingNumber value={stats?.low ?? 0} className="text-[#F5B26B]" />
+              <span className="mx-1 text-white/40">/</span>
+              <RollingNumber value={stats?.out ?? 0} className="text-[#FF9C8F]" />
+            </p>
+          </div>
+        </div>
       </section>
       <OpenToggle pharmacy={pharmacy} onChange={setPharmacy} />
-      <Inventory pharmacyId={pharmacy.id} />
+      <Inventory pharmacyId={pharmacy.id} onStats={setStats} />
     </div>
   )
 }

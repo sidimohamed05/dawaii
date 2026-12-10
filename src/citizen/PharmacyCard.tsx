@@ -4,7 +4,9 @@ import type { Medicine, Pharmacy } from '../lib/types'
 export type PublicPharmacy = Omit<Pharmacy, 'owner_id' | 'created_at'>
 
 const action =
-  'inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-line bg-surface px-2 py-2.5 text-sm font-medium text-fg hover:border-fg-muted'
+  'inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-line bg-surface px-2 py-2.5 text-sm font-semibold text-fg hover:border-primary hover:text-primary'
+const whatsapp =
+  'inline-flex flex-[1.3] items-center justify-center gap-1.5 rounded-xl bg-open px-2 py-2.5 text-sm font-bold text-white shadow-[0_6px_14px_-6px_rgb(30_122_70/0.8)] hover:bg-primary'
 
 export default function PharmacyCard({
   pharmacy: p,
@@ -36,26 +38,28 @@ export default function PharmacyCard({
       onClick={onFocus}
       onKeyDown={(e) => { if (e.key === 'Enter') onFocus() }}
       style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }}
-      className={`rise relative cursor-pointer scroll-my-3 rounded-xl border bg-surface p-4 outline-none transition-[border-color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-primary ${
-        active ? 'border-primary ring-2 ring-accent/40' : 'border-line hover:border-fg-muted/50'
+      className={`rise relative cursor-pointer scroll-my-3 overflow-hidden rounded-2xl border bg-surface p-4 ps-5 shadow-[0_4px_14px_-8px_rgb(10_61_43/0.35)] outline-none transition-[border-color,box-shadow] duration-200 focus-visible:ring-2 focus-visible:ring-primary ${
+        active ? 'border-primary ring-2 ring-accent/50' : 'border-line hover:border-fg-muted/50'
       }`}
     >
       {flash > 0 && (
         <span key={flash} aria-hidden className="flash pointer-events-none absolute inset-0 rounded-xl bg-accent-soft" />
       )}
 
+      <span aria-hidden className={`absolute inset-y-0 start-0 w-1.5 transition-colors duration-500 ${p.is_open ? 'bg-open' : 'bg-fg-muted/35'}`} />
+
       <div className="relative">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="truncate text-base font-semibold">{p.name}</h3>
+            <h3 className="truncate text-lg font-bold">{p.name}</h3>
             <p className="text-sm text-fg-muted">{p.quartier}</p>
           </div>
           {p.is_open ? (
-            <span key="open" className="badge-in inline-flex shrink-0 items-center gap-1.5 rounded-full bg-open px-2.5 py-1 text-xs font-semibold text-white">
+            <span key="open" className="badge-in inline-flex shrink-0 items-center gap-1.5 rounded-full bg-open px-3 py-1 text-xs font-bold text-white shadow-[0_4px_10px_-4px_rgb(30_122_70/0.8)]">
               <span className="live-dot" aria-hidden /> مفتوحة الآن
             </span>
           ) : (
-            <span key="closed" className="inline-flex shrink-0 items-center gap-1 rounded-full border border-line px-2.5 py-1 text-xs font-medium text-fg-muted">
+            <span key="closed" className="inline-flex shrink-0 items-center gap-1 rounded-full bg-fg-muted px-3 py-1 text-xs font-bold text-white">
               <CircleX aria-hidden className="size-3.5" /> مغلقة
             </span>
           )}
@@ -70,7 +74,7 @@ export default function PharmacyCard({
         )}
 
         <div className="mt-3 flex gap-2" onClick={(e) => e.stopPropagation()}>
-          <a className={action} href={`https://wa.me/${digits}?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">
+          <a className={whatsapp} href={`https://wa.me/${digits}?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer">
             <MessageCircle aria-hidden className="size-4" /> واتساب
           </a>
           <a className={action} href={`tel:${p.phone}`}>

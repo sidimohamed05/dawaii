@@ -16,6 +16,7 @@
   --color-accent-soft: #DDF4E8;
   --color-open: #1E7A46;
   --color-closed: #B42318;
+  --color-low: #D9822B;
 
   --font-sans: "IBM Plex Sans Arabic", system-ui, sans-serif;
 }
@@ -54,40 +55,46 @@ html {
   position: relative;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 64px;
+  height: 64px;
 }
 .ph-dot {
   position: relative;
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 40px;
+  height: 40px;
   border-radius: 9999px;
-  border: 2px solid #fff;
-  box-shadow: 0 1px 3px rgb(28 28 26 / 0.3);
-  transition: width 0.2s, height 0.2s;
+  border: 3px solid #fff;
+  box-shadow: 0 6px 14px -4px rgb(10 61 43 / 0.55);
+  transition: width 0.25s, height 0.25s, box-shadow 0.25s;
 }
 .ph-dot svg {
-  width: 13px;
-  height: 13px;
+  width: 18px;
+  height: 18px;
 }
 .is-open .ph-dot {
   background: var(--color-open);
+  box-shadow: 0 0 0 4px rgb(61 190 139 / 0.35), 0 0 22px 4px rgb(61 190 139 / 0.55), 0 6px 14px -4px rgb(10 61 43 / 0.55);
 }
 .is-closed .ph-dot {
-  background: #9B9B95;
+  background: #8E8E88;
 }
 .is-active .ph-dot {
-  width: 34px;
-  height: 34px;
+  width: 52px;
+  height: 52px;
   border-color: var(--color-fg);
+}
+.is-active .ph-dot svg {
+  width: 22px;
+  height: 22px;
 }
 .ph-ring {
   position: absolute;
-  inset: 7px;
+  inset: 12px;
   border-radius: 9999px;
-  border: 3px solid var(--color-accent);
+  background: rgb(61 190 139 / 0.35);
+  border: 2px solid var(--color-accent);
   animation: ring 2s ease-out infinite;
 }
 .ph-marker.pop {

@@ -349,7 +349,7 @@ export default function Citizen() {
       <section
         aria-label="قائمة الصيدليات"
         style={{ height: sheetHeight }}
-        className={`absolute inset-x-0 bottom-0 z-10 flex flex-col rounded-t-2xl border-t border-line bg-bg shadow-[0_-1px_3px_rgb(28_28_26/0.06)] lg:inset-x-auto lg:start-3 lg:bottom-3 lg:top-[calc(var(--bar-h)+24px)] lg:w-[400px] lg:rounded-xl lg:border ${
+        className={`absolute inset-x-0 bottom-0 z-10 flex flex-col rounded-t-3xl border-t border-line bg-bg shadow-[0_-18px_48px_-12px_rgb(10_61_43/0.45),0_-2px_8px_rgb(10_61_43/0.12)] lg:inset-x-auto lg:start-3 lg:bottom-3 lg:top-[calc(var(--bar-h)+24px)] lg:w-[400px] lg:rounded-3xl lg:border lg:shadow-[0_18px_48px_-12px_rgb(10_61_43/0.45)] ${
           dragH === null ? 'transition-[height] duration-300 ease-out' : ''
         }`}
       >
@@ -358,14 +358,14 @@ export default function Citizen() {
           onPointerMove={onHandleMove}
           onPointerUp={onHandleUp}
           onPointerCancel={onHandleUp}
-          className="shrink-0 touch-none select-none px-4 pb-2 pt-2 lg:pt-3"
+          className="shrink-0 touch-none select-none px-5 pb-3 pt-3 lg:pt-4"
         >
           <button
             type="button"
             aria-label={expanded ? 'طيّ القائمة' : 'توسيع القائمة'}
             aria-expanded={expanded}
             onClick={(e) => { if (e.detail === 0) setExpanded((x) => !x) /* لوحة المفاتيح فقط؛ اللمس يمرّ عبر pointerup */ }}
-            className="mx-auto mb-2 block h-1.5 w-10 rounded-full bg-line lg:hidden"
+            className="mx-auto mb-3 block h-1.5 w-12 rounded-full bg-fg-muted/30 lg:hidden"
           />
           <div className="flex items-baseline justify-between gap-2">
             <p className="text-sm font-semibold">{summary}</p>

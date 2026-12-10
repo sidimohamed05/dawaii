@@ -1,18 +1,23 @@
 import { Minus, Plus, ScanLine, Search } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useState, type FormEvent } from 'react'
 import RollingNumber from '../components/RollingNumber'
-import { btnOutline, btnPrimary, card, input } from '../components/ui'
+import { btnPrimary, input } from '../components/ui'
 import { arError } from '../lib/errors'
 import { matchesMedicine } from '../lib/medicines'
 import { supabase } from '../lib/supabase'
 import { LOW_STOCK, type InventoryRow, type Medicine } from '../lib/types'
 
 const stepBtn =
-  'inline-flex h-10 w-12 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-fg hover:border-fg-muted disabled:cursor-not-allowed disabled:opacity-40'
+  'inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-line bg-surface text-fg hover:border-primary disabled:cursor-not-allowed disabled:opacity-40'
+
+export type StockStats = { total: number; low: number; out: number }
+
+/** المستوى المرئي للشريط: 30 علبة = ممتلئ */
+const FULL = 30
 
 const BarcodeScanner = lazy(() => import('./BarcodeScanner'))
 
-export default function Inventory({ pharmacyId }: { pharmacyId: string }) {
+export default function Inventory({ pharmacyId, onStats }: { pharmacyId: string; onStats?: (s: StockStats) => void }) {
   const [catalog, setCatalog] = useState<Medicine[]>([])
   const [stock, setStock] = useState<Map<string, number>>(new Map())
   const [loading, setLoading] = useState(true)
@@ -78,11 +83,16 @@ export default function Inventory({ pharmacyId }: { pharmacyId: string }) {
   }
 
   const outCount = items.filter((i) => i.quantity === 0).length
+  const lowCount = items.filter((i) => i.quantity > 0 && i.quantity <= LOW_STOCK).length
+
+  useEffect(() => {
+    if (!loading) onStats?.({ total: items.length, low: lowCount, out: outCount })
+  }, [loading, items.length, lowCount, outCount, onStats])
 
   return (
-    <section className={card}>
+    <section>
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-lg font-semibold">المخزون</h2>
+        <h2 className="text-2xl font-bold">المخزون</h2>
         {!loading && (
           <p className="text-sm text-fg-muted">
             {items.length} دواء{outCount > 0 && <> · <span className="text-closed">{outCount} نفد</span></>}
@@ -96,7 +106,7 @@ export default function Inventory({ pharmacyId }: { pharmacyId: string }) {
         <Search aria-hidden className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-fg-muted" />
         <input
           type="search" aria-label="ابحث في الكتالوج لإضافة دواء" placeholder="ابحث في الكتالوج لإضافة دواء…"
-          className={`${input} ps-9`} value={query}
+          className={`${input} h-12 rounded-xl ps-9`} value={query}
           onChange={(e) => { setQuery(e.target.value); setSelected(null) }}
         />
         {results.length > 0 && !selected && (
@@ -116,13 +126,14 @@ export default function Inventory({ pharmacyId }: { pharmacyId: string }) {
           <p className="mt-2 text-sm text-fg-muted">لا يوجد دواء بهذا الاسم في الكتالوج أو هو مضاف بالفعل.</p>
         )}
       </div>
-      <button type="button" onClick={() => setScannerOpen(true)} className={`${btnOutline} shrink-0`}>
-        <ScanLine aria-hidden className="size-5" /><span className="hidden sm:inline">مسح الباركود</span><span className="sm:hidden">مسح</span>
+      <button type="button" onClick={() => setScannerOpen(true)}
+        className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-linear-to-br from-primary to-primary-deep px-4 font-bold text-white shadow-[0_10px_22px_-10px_rgb(10_61_43/0.9)] ring-1 ring-inset ring-white/10 hover:brightness-110">
+        <ScanLine aria-hidden className="size-5 text-accent" /><span className="hidden sm:inline">مسح الباركود</span><span className="sm:hidden">مسح</span>
       </button>
       </div>
 
       {selected && (
-        <form onSubmit={add} className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-bg p-3">
+        <form onSubmit={add} className="fade-in mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-accent/40 bg-accent-soft p-3">
           <span dir="ltr" className="me-auto font-medium">{selected.name}</span>
           <label className="flex items-center gap-2 text-sm">
             الكمية
@@ -141,21 +152,28 @@ export default function Inventory({ pharmacyId }: { pharmacyId: string }) {
       ) : items.length === 0 ? (
         <p className="mt-6 text-fg-muted">مخزونك فارغ. ابحث عن دواء أعلاه لإضافته.</p>
       ) : (
-        <ul className="mt-4 divide-y divide-line">
-          {items.map(({ medicine: m, quantity: q }) => {
+        <ul className="mt-4 space-y-3">
+          {items.map(({ medicine: m, quantity: q }, i) => {
             const busy = pending.has(m.id)
+            const level = q === 0 ? 'bg-closed' : q <= LOW_STOCK ? 'bg-low' : 'bg-open'
+            const width = q === 0 ? 100 : Math.max(6, Math.min(100, (q / FULL) * 100))
             return (
-              <li key={m.id} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0">
+              <li key={m.id} style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}
+                className="rise flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4 shadow-[0_4px_14px_-8px_rgb(10_61_43/0.3)] sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span dir="ltr" className="font-medium">{m.name}</span>
+                    <span dir="ltr" className="text-lg font-bold">{m.name}</span>
                     {q === 0 ? (
-                      <span key="out" className="badge-in rounded-full bg-closed px-2 py-0.5 text-xs font-semibold text-white">نفد</span>
+                      <span key="out" className="badge-in rounded-full bg-closed px-2.5 py-0.5 text-xs font-bold text-white">نفد</span>
                     ) : q <= LOW_STOCK ? (
-                      <span key="low" className="badge-in rounded-full border border-closed px-2 py-0.5 text-xs font-semibold text-closed">قليل</span>
+                      <span key="low" className="badge-in rounded-full bg-low px-2.5 py-0.5 text-xs font-bold text-white">قليل</span>
                     ) : null}
                   </div>
                   <span dir="ltr" className="block text-sm text-fg-muted">{m.dci} · {m.form}</span>
+                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-bg" role="presentation">
+                    <div className={`h-full rounded-full transition-[width,background-color] duration-500 ease-out ${level} ${q === 0 ? 'opacity-30' : ''}`}
+                      style={{ width: `${width}%` }} />
+                  </div>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -163,7 +181,7 @@ export default function Inventory({ pharmacyId }: { pharmacyId: string }) {
                     onClick={() => setQty(m.id, q - 1)} className={stepBtn}>
                     <Minus aria-hidden size={20} strokeWidth={2.25} className="text-fg" />
                   </button>
-                  <span className="w-10 text-center text-lg font-semibold" aria-label={`الكمية ${q}`}>
+                  <span className="w-12 text-center text-2xl font-bold" aria-label={`الكمية ${q}`}>
                     <RollingNumber value={q} />
                   </span>
                   <button type="button" aria-label={`زيادة ${m.name}`} disabled={busy}
@@ -171,7 +189,7 @@ export default function Inventory({ pharmacyId }: { pharmacyId: string }) {
                     <Plus aria-hidden size={20} strokeWidth={2.25} className="text-fg" />
                   </button>
                   <button type="button" disabled={busy || q === 0} onClick={() => sell(m.id)}
-                    className={`${btnPrimary} ms-auto py-2 sm:ms-2`}>
+                    className="ms-auto inline-flex h-12 items-center justify-center rounded-xl bg-open px-6 text-base font-bold text-white shadow-[0_8px_18px_-8px_rgb(30_122_70/0.9)] hover:bg-primary disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none sm:ms-2">
                     بيع
                   </button>
                 </div>

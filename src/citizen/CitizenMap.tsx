@@ -14,8 +14,8 @@ const CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3h5v6.5
 function markerIcon(open: boolean, active: boolean) {
   return L.divIcon({
     className: 'ph-marker-wrap',
-    iconSize: [40, 40],
-    iconAnchor: [20, 20],
+    iconSize: [64, 64],
+    iconAnchor: [32, 32],
     html: `<div class="ph-marker ${open ? 'is-open' : 'is-closed'}${active ? ' is-active' : ''}">${
       open ? '<span class="ph-ring"></span>' : ''
     }<span class="ph-dot">${CROSS}</span></div>`,
@@ -112,7 +112,7 @@ export default function CitizenMap({
       const entry = markers.current.get(p.id)
       if (!entry) {
         const marker = L.marker([p.lat, p.lng], { icon: markerIcon(p.is_open, active), title: p.name, alt: p.name, zIndexOffset: z })
-          .bindTooltip(p.name, { direction: 'top', offset: [0, -16] })
+          .bindTooltip(p.name, { direction: 'top', offset: [0, -26] })
           .on('click', () => latest.current.onSelect(p.id))
           .addTo(g)
         markers.current.set(p.id, { marker, key })
