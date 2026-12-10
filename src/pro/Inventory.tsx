@@ -1,11 +1,13 @@
-import { Minus, Plus, Search } from 'lucide-react'
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { Minus, Plus, ScanLine, Search } from 'lucide-react'
+import { lazy, Suspense, useEffect, useMemo, useState, type FormEvent } from 'react'
 import RollingNumber from '../components/RollingNumber'
 import { btnOutline, btnPrimary, card, input } from '../components/ui'
 import { arError } from '../lib/errors'
 import { matchesMedicine } from '../lib/medicines'
 import { supabase } from '../lib/supabase'
 import { LOW_STOCK, type InventoryRow, type Medicine } from '../lib/types'
+
+const BarcodeScanner = lazy(() => import('./BarcodeScanner'))
 
 export default function Inventory({ pharmacyId }: { pharmacyId: string }) {
   const [catalog, setCatalog] = useState<Medicine[]>([])
@@ -17,6 +19,7 @@ export default function Inventory({ pharmacyId }: { pharmacyId: string }) {
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<Medicine | null>(null)
   const [addQty, setAddQty] = useState('10')
+  const [scannerOpen, setScannerOpen] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -85,7 +88,8 @@ export default function Inventory({ pharmacyId }: { pharmacyId: string }) {
       </div>
 
       {/* إضافة من الكتالوج */}
-      <div className="relative mt-4">
+      <div className="mt-4 flex gap-2">
+      <div className="relative flex-1">
         <Search aria-hidden className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-fg-muted" />
         <input
           type="search" aria-label="ابحث في الكتالوج لإضافة دواء" placeholder="ابحث في الكتالوج لإضافة دواء…"
@@ -108,6 +112,10 @@ export default function Inventory({ pharmacyId }: { pharmacyId: string }) {
         {query.trim() && !selected && results.length === 0 && (
           <p className="mt-2 text-sm text-fg-muted">لا يوجد دواء بهذا الاسم في الكتالوج أو هو مضاف بالفعل.</p>
         )}
+      </div>
+      <button type="button" onClick={() => setScannerOpen(true)} className={`${btnOutline} shrink-0`}>
+        <ScanLine aria-hidden className="size-5" /><span className="hidden sm:inline">مسح الباركود</span><span className="sm:hidden">مسح</span>
+      </button>
       </div>
 
       {selected && (
@@ -168,6 +176,16 @@ export default function Inventory({ pharmacyId }: { pharmacyId: string }) {
             )
           })}
         </ul>
+      )}
+      {scannerOpen && (
+        <Suspense fallback={<div className="fixed inset-0 z-50 grid place-items-center bg-fg/60 text-white">جارٍ فتح الكاميرا…</div>}>
+        <BarcodeScanner
+          items={items}
+          onClose={() => setScannerOpen(false)}
+          onStock={(row) => setStock((st) => new Map(st).set(row.medicine_id, row.quantity))}
+          onLinked={(m) => setCatalog((c) => c.map((x) => (x.id === m.id ? m : x)))}
+        />
+        </Suspense>
       )}
     </section>
   )
