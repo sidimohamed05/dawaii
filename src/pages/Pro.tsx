@@ -61,10 +61,8 @@ function ProHome({ userId }: { userId: string }) {
         <p className="text-fg-muted">
           {pharmacy.quartier} · <span dir="ltr">{pharmacy.phone}</span>
         </p>
-        <div className="mt-4">
-          <OpenToggle pharmacy={pharmacy} onChange={setPharmacy} />
-        </div>
       </section>
+      <OpenToggle pharmacy={pharmacy} onChange={setPharmacy} />
       <Inventory pharmacyId={pharmacy.id} />
     </div>
   )

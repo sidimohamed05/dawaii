@@ -58,5 +58,5 @@ export default function LocationPicker({
     }
   }, [value])
 
-  return <div ref={el} dir="ltr" className="map-muted h-56 w-full overflow-hidden rounded-lg border border-line" />
+  return <div ref={el} dir="ltr" className="map-muted map-picker h-56 w-full overflow-hidden rounded-lg border border-line" />
 }

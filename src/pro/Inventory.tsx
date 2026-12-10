@@ -1,5 +1,6 @@
 import { Minus, Plus, Search } from 'lucide-react'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import RollingNumber from '../components/RollingNumber'
 import { btnOutline, btnPrimary, card, input } from '../components/ui'
 import { arError } from '../lib/errors'
 import { matchesMedicine } from '../lib/medicines'
@@ -138,9 +139,9 @@ export default function Inventory({ pharmacyId }: { pharmacyId: string }) {
                   <div className="flex flex-wrap items-center gap-2">
                     <span dir="ltr" className="font-medium">{m.name}</span>
                     {q === 0 ? (
-                      <span className="rounded-full bg-closed px-2 py-0.5 text-xs font-semibold text-white">نفد</span>
+                      <span key="out" className="badge-in rounded-full bg-closed px-2 py-0.5 text-xs font-semibold text-white">نفد</span>
                     ) : q <= LOW_STOCK ? (
-                      <span className="rounded-full border border-closed px-2 py-0.5 text-xs font-semibold text-closed">قليل</span>
+                      <span key="low" className="badge-in rounded-full border border-closed px-2 py-0.5 text-xs font-semibold text-closed">قليل</span>
                     ) : null}
                   </div>
                   <span dir="ltr" className="block text-sm text-fg-muted">{m.dci} · {m.form}</span>
@@ -151,7 +152,9 @@ export default function Inventory({ pharmacyId }: { pharmacyId: string }) {
                     onClick={() => setQty(m.id, q - 1)} className={`${btnOutline} size-10 p-0`}>
                     <Minus aria-hidden className="size-4" />
                   </button>
-                  <span className="w-10 text-center text-lg font-semibold tabular-nums" aria-label="الكمية">{q}</span>
+                  <span className="w-10 text-center text-lg font-semibold" aria-label={`الكمية ${q}`}>
+                    <RollingNumber value={q} />
+                  </span>
                   <button type="button" aria-label={`زيادة ${m.name}`} disabled={busy}
                     onClick={() => setQty(m.id, q + 1)} className={`${btnOutline} size-10 p-0`}>
                     <Plus aria-hidden className="size-4" />
