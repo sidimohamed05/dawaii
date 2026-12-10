@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { btnPrimary, card, input, label } from '../components/ui'
 import { arError } from '../lib/errors'
+import { useI18n } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
 
 export default function AuthForm() {
+  const { t } = useI18n()
   const [mode, setMode] = useState<'login' | 'signup'>('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -32,21 +34,21 @@ export default function AuthForm() {
 
   return (
     <div className={`${card} mx-auto mt-6 max-w-sm`}>
-      <h2 className="text-xl font-semibold">{isLogin ? 'تسجيل الدخول' : 'إنشاء حساب صيدلي'}</h2>
+      <h2 className="text-xl font-semibold">{isLogin ? t('تسجيل الدخول') : t('إنشاء حساب صيدلي')}</h2>
       <p className="mt-1 text-sm text-fg-muted">
         {isLogin ? 'ادخل لإدارة صيدليتك ومخزونها.' : 'حساب واحد لكل صيدلية.'}
       </p>
 
       <form onSubmit={submit} className="mt-5 space-y-4">
         <div>
-          <label htmlFor="email" className={label}>البريد الإلكتروني</label>
+          <label htmlFor="email" className={label}>{t('البريد الإلكتروني')}</label>
           <input
             id="email" type="email" required autoComplete="email" dir="ltr"
             className={`${input} text-left`} value={email} onChange={(e) => setEmail(e.target.value)}
           />
         </div>
         <div>
-          <label htmlFor="password" className={label}>كلمة السر</label>
+          <label htmlFor="password" className={label}>{t('كلمة السر')}</label>
           <input
             id="password" type="password" required minLength={6} dir="ltr"
             autoComplete={isLogin ? 'current-password' : 'new-password'}
@@ -58,7 +60,7 @@ export default function AuthForm() {
         {info && <p className="text-sm text-open">{info}</p>}
 
         <button type="submit" disabled={busy} className={`${btnPrimary} w-full`}>
-          {busy ? 'لحظة…' : isLogin ? 'دخول' : 'إنشاء الحساب'}
+          {busy ? t('لحظة…') : isLogin ? t('دخول') : t('إنشاء الحساب')}
         </button>
       </form>
 
@@ -67,7 +69,7 @@ export default function AuthForm() {
         onClick={() => { setMode(isLogin ? 'signup' : 'login'); setError(null); setInfo(null) }}
         className="mt-4 w-full text-sm font-medium text-primary hover:underline"
       >
-        {isLogin ? 'ليس لديك حساب؟ أنشئ حساباً' : 'لديك حساب؟ سجّل الدخول'}
+        {isLogin ? t('ليس لديك حساب؟ أنشئ حساباً') : t('لديك حساب؟ سجّل الدخول')}
       </button>
     </div>
   )

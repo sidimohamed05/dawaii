@@ -4,6 +4,7 @@ import RollingNumber from '../components/RollingNumber'
 import { btnPrimary, input } from '../components/ui'
 import { arError } from '../lib/errors'
 import { matchesMedicine } from '../lib/medicines'
+import { useI18n } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
 import { LOW_STOCK, type InventoryRow, type Medicine } from '../lib/types'
 
@@ -18,6 +19,7 @@ const FULL = 30
 const BarcodeScanner = lazy(() => import('./BarcodeScanner'))
 
 export default function Inventory({ pharmacyId, onStats }: { pharmacyId: string; onStats?: (s: StockStats) => void }) {
+  const { t } = useI18n()
   const [catalog, setCatalog] = useState<Medicine[]>([])
   const [stock, setStock] = useState<Map<string, number>>(new Map())
   const [loading, setLoading] = useState(true)
@@ -92,7 +94,7 @@ export default function Inventory({ pharmacyId, onStats }: { pharmacyId: string;
   return (
     <section>
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-2xl font-bold">المخزون</h2>
+        <h2 className="text-2xl font-bold">{t('المخزون')}</h2>
         {!loading && (
           <p className="text-sm text-fg-muted">
             {items.length} دواء{outCount > 0 && <> · <span className="text-closed">{outCount} نفد</span></>}
@@ -105,7 +107,7 @@ export default function Inventory({ pharmacyId, onStats }: { pharmacyId: string;
       <div className="relative flex-1">
         <Search aria-hidden className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-fg-muted" />
         <input
-          type="search" aria-label="ابحث في الكتالوج لإضافة دواء" placeholder="ابحث في الكتالوج لإضافة دواء…"
+          type="search" aria-label={t('ابحث في الكتالوج لإضافة دواء…')} placeholder={t('ابحث في الكتالوج لإضافة دواء…')}
           className={`${input} h-12 rounded-xl ps-9`} value={query}
           onChange={(e) => { setQuery(e.target.value); setSelected(null) }}
         />
@@ -128,7 +130,7 @@ export default function Inventory({ pharmacyId, onStats }: { pharmacyId: string;
       </div>
       <button type="button" onClick={() => setScannerOpen(true)}
         className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-linear-to-br from-primary to-primary-deep px-4 font-bold text-white shadow-[0_10px_22px_-10px_rgb(10_61_43/0.9)] ring-1 ring-inset ring-white/10 hover:brightness-110">
-        <ScanLine aria-hidden className="size-5 text-accent" /><span className="hidden sm:inline">مسح الباركود</span><span className="sm:hidden">مسح</span>
+        <ScanLine aria-hidden className="size-5 text-accent" /><span className="hidden sm:inline">{t('مسح الباركود')}</span><span className="sm:hidden">{t('مسح')}</span>
       </button>
       </div>
 
@@ -136,11 +138,11 @@ export default function Inventory({ pharmacyId, onStats }: { pharmacyId: string;
         <form onSubmit={add} className="fade-in mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-accent/40 bg-accent-soft p-3">
           <span dir="ltr" className="me-auto font-medium">{selected.name}</span>
           <label className="flex items-center gap-2 text-sm">
-            الكمية
+            {t('الكمية')}
             <input type="number" min={0} step={1} inputMode="numeric" className={`${input} w-20 py-1.5`}
               value={addQty} onChange={(e) => setAddQty(e.target.value)} />
           </label>
-          <button type="submit" disabled={pending.has(selected.id)} className={`${btnPrimary} py-1.5`}>إضافة</button>
+          <button type="submit" disabled={pending.has(selected.id)} className={`${btnPrimary} py-1.5`}>{t('إضافة')}</button>
         </form>
       )}
 
@@ -148,9 +150,9 @@ export default function Inventory({ pharmacyId, onStats }: { pharmacyId: string;
 
       {/* القائمة */}
       {loading ? (
-        <p className="mt-6 text-fg-muted">جارٍ التحميل…</p>
+        <p className="mt-6 text-fg-muted">{t('جارٍ التحميل…')}</p>
       ) : items.length === 0 ? (
-        <p className="mt-6 text-fg-muted">مخزونك فارغ. ابحث عن دواء أعلاه لإضافته.</p>
+        <p className="mt-6 text-fg-muted">{t('مخزونك فارغ. ابحث عن دواء أعلاه لإضافته.')}</p>
       ) : (
         <ul className="mt-4 space-y-3">
           {items.map(({ medicine: m, quantity: q }, i) => {
@@ -164,9 +166,9 @@ export default function Inventory({ pharmacyId, onStats }: { pharmacyId: string;
                   <div className="flex flex-wrap items-center gap-2">
                     <span dir="ltr" className="text-lg font-bold">{m.name}</span>
                     {q === 0 ? (
-                      <span key="out" className="badge-in rounded-full bg-closed px-2.5 py-0.5 text-xs font-bold text-white">نفد</span>
+                      <span key="out" className="badge-in rounded-full bg-closed px-2.5 py-0.5 text-xs font-bold text-white">{t('نفد')}</span>
                     ) : q <= LOW_STOCK ? (
-                      <span key="low" className="badge-in rounded-full bg-low px-2.5 py-0.5 text-xs font-bold text-white">قليل</span>
+                      <span key="low" className="badge-in rounded-full bg-low px-2.5 py-0.5 text-xs font-bold text-white">{t('قليل')}</span>
                     ) : null}
                   </div>
                   <span dir="ltr" className="block text-sm text-fg-muted">{m.dci} · {m.form}</span>
@@ -190,7 +192,7 @@ export default function Inventory({ pharmacyId, onStats }: { pharmacyId: string;
                   </button>
                   <button type="button" disabled={busy || q === 0} onClick={() => sell(m.id)}
                     className="ms-auto inline-flex h-12 items-center justify-center rounded-xl bg-open px-6 text-base font-bold text-white shadow-[0_8px_18px_-8px_rgb(30_122_70/0.9)] hover:bg-primary disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none sm:ms-2">
-                    بيع
+                    {t('بيع')}
                   </button>
                 </div>
               </li>

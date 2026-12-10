@@ -2,9 +2,11 @@ import { CircleX } from 'lucide-react'
 import { useState } from 'react'
 import { arError } from '../lib/errors'
 import { supabase } from '../lib/supabase'
+import { useI18n } from '../lib/i18n'
 import type { Pharmacy } from '../lib/types'
 
 export default function OpenToggle({ pharmacy, onChange }: { pharmacy: Pharmacy; onChange: (p: Pharmacy) => void }) {
+  const { t } = useI18n()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const open = pharmacy.is_open
@@ -28,10 +30,10 @@ export default function OpenToggle({ pharmacy, onChange }: { pharmacy: Pharmacy;
       <div aria-live="polite" key={String(open)} className="fade-in">
         <p className="flex items-center gap-3 text-xl font-semibold">
           {open ? <span className="live-dot live-dot-lg" aria-hidden /> : <CircleX aria-hidden className="size-6 text-closed" />}
-          {open ? 'مفتوحة الآن · يراها المواطنون' : 'الصيدلية مغلقة'}
+          {open ? t('مفتوحة الآن · يراها المواطنون') : t('الصيدلية مغلقة')}
         </p>
         <p className={`mt-1 text-sm ${open ? 'text-white/80' : 'text-fg-muted'}`}>
-          {open ? 'صيدليتك ظاهرة الآن على خريطة المواطنين باللون الأخضر.' : 'المواطنون يرون صيدليتك مغلقة على الخريطة.'}
+          {open ? t('صيدليتك ظاهرة الآن على خريطة المواطنين باللون الأخضر.') : t('المواطنون يرون صيدليتك مغلقة على الخريطة.')}
         </p>
       </div>
 
@@ -44,7 +46,7 @@ export default function OpenToggle({ pharmacy, onChange }: { pharmacy: Pharmacy;
           open ? 'border border-white/40 text-white hover:bg-white/10' : 'bg-primary text-white hover:bg-primary/90'
         }`}
       >
-        {busy ? 'لحظة…' : open ? 'أغلقت الصيدلية' : 'أنا في الصيدلية الآن'}
+        {busy ? t('لحظة…') : open ? t('أغلقت الصيدلية') : t('أنا في الصيدلية الآن')}
       </button>
       {error && <p role="alert" className={`mt-2 text-sm ${open ? 'text-white' : 'text-closed'}`}>{error}</p>}
     </section>

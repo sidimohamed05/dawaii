@@ -2,10 +2,12 @@ import { useState, type FormEvent } from 'react'
 import LocationPicker from '../components/LocationPicker'
 import { btnPrimary, card, input, label } from '../components/ui'
 import { arError } from '../lib/errors'
+import { useI18n } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
 import { MOUGHATAAS, type Pharmacy } from '../lib/types'
 
 export default function CreatePharmacy({ onCreated }: { onCreated: (p: Pharmacy) => void }) {
+  const { t } = useI18n()
   const [name, setName] = useState('')
   const [quartier, setQuartier] = useState('')
   const [phone, setPhone] = useState('')
@@ -35,7 +37,7 @@ export default function CreatePharmacy({ onCreated }: { onCreated: (p: Pharmacy)
 
   return (
     <div className={`${card} mx-auto mt-6 max-w-lg`}>
-      <h2 className="text-xl font-semibold">سجّل صيدليتك</h2>
+      <h2 className="text-xl font-semibold">{t('سجّل صيدليتك')}</h2>
       <p className="mt-1 text-sm text-fg-muted">تظهر هذه المعلومات للمواطنين على الخريطة.</p>
 
       <form onSubmit={submit} className="mt-5 space-y-4">
@@ -74,7 +76,7 @@ export default function CreatePharmacy({ onCreated }: { onCreated: (p: Pharmacy)
         {error && <p role="alert" className="text-sm text-closed">{error}</p>}
 
         <button type="submit" disabled={busy} className={`${btnPrimary} w-full`}>
-          {busy ? 'لحظة…' : 'تسجيل الصيدلية'}
+          {busy ? t('لحظة…') : t('تسجيل الصيدلية')}
         </button>
       </form>
     </div>

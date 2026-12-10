@@ -5,7 +5,8 @@ import {
 } from 'react'
 import CitizenMap, { type Insets, type MapHandle } from '../citizen/CitizenMap'
 import PharmacyCard, { type PublicPharmacy } from '../citizen/PharmacyCard'
-import { openPharmaciesNoun } from '../lib/arabic'
+import LangSwitch from '../components/LangSwitch'
+import { useI18n } from '../lib/i18n'
 import { arError } from '../lib/errors'
 import { matchesMedicine } from '../lib/medicines'
 import { reducedMotion } from '../lib/motion'
@@ -28,6 +29,7 @@ function Logo() {
 }
 
 export default function Citizen() {
+  const { t, dir, openNoun } = useI18n()
   // ---------------- البيانات ----------------
   const [pharmacies, setPharmacies] = useState<Map<string, PublicPharmacy>>(new Map())
   const [catalog, setCatalog] = useState<Medicine[]>([])
@@ -43,22 +45,22 @@ export default function Citizen() {
 
   // Realtime: عدّادات الوميض + آخر حدث
   const [changed, setChanged] = useState<Record<string, number>>({})
-  const [liveEvent, setLiveEvent] = useState<{ text: string; n: number } | null>(null)
+  const [liveEvent, setLiveEvent] = useState<{ key: string; vars: Record<string, string>; n: number } | null>(null)
 
   const live = useRef({ pharmacies, medicine, inStock })
   useEffect(() => {
     live.current = { pharmacies, medicine, inStock }
   }, [pharmacies, medicine, inStock])
 
-  const bump = useCallback((id: string, text: string) => {
+  const bump = useCallback((id: string, key: string, vars: Record<string, string>) => {
     setChanged((c) => ({ ...c, [id]: (c[id] ?? 0) + 1 }))
-    setLiveEvent((e) => ({ text, n: (e?.n ?? 0) + 1 }))
+    setLiveEvent((e) => ({ key, vars, n: (e?.n ?? 0) + 1 }))
   }, [])
 
   useEffect(() => {
     if (!liveEvent) return
-    const t = setTimeout(() => setLiveEvent(null), 4000)
-    return () => clearTimeout(t)
+    const timer = setTimeout(() => setLiveEvent(null), 4000)
+    return () => clearTimeout(timer)
   }, [liveEvent])
 
   // تحميل أولي
@@ -87,8 +89,8 @@ export default function Citizen() {
         const { owner_id: _o, created_at: _c, ...p } = payload.new as PublicPharmacy & { owner_id: string; created_at: string }
         const before = live.current.pharmacies.get(p.id)
         setPharmacies((prev) => new Map(prev).set(p.id, p))
-        if (!before) bump(p.id, `${p.name} انضمّت إلى دوائي`)
-        else if (before.is_open !== p.is_open) bump(p.id, p.is_open ? `${p.name} فتحت الآن` : `${p.name} أغلقت`)
+        if (!before) bump(p.id, '{name} انضمّت إلى دوائي', { name: p.name })
+        else if (before.is_open !== p.is_open) bump(p.id, p.is_open ? '{name} فتحت الآن' : '{name} أغلقت', { name: p.name })
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'availability' }, (payload) => {
         const row = (payload.eventType === 'DELETE' ? payload.old : payload.new) as Partial<AvailabilityRow>
@@ -105,7 +107,7 @@ export default function Citizen() {
           return next
         })
         const name = phs.get(id)?.name ?? 'صيدلية'
-        bump(id, available ? `${med.name} توفّر الآن في ${name}` : `${med.name} نفد في ${name}`)
+        bump(id, available ? '{med} توفّر الآن في {name}' : '{med} نفد في {name}', { med: med.name, name })
       })
       .subscribe()
     return () => { supabase.removeChannel(channel) }
@@ -164,9 +166,9 @@ export default function Citizen() {
 
   const insets = useMemo<Insets>(
     () => isDesktop
-      ? { top: 24, bottom: 24, left: 24, right: PANEL_W + 36 }
+      ? (dir === 'rtl' ? { top: 24, bottom: 24, left: 24, right: PANEL_W + 36 } : { top: 24, bottom: 24, left: PANEL_W + 36, right: 24 })
       : { top: barH + 24, bottom: peekPx + 8, left: 16, right: 16 },
-    [isDesktop, barH, peekPx],
+    [isDesktop, barH, peekPx, dir],
   )
 
   // ---------------- الـ bottom sheet ----------------
@@ -250,10 +252,10 @@ export default function Citizen() {
   }
 
   const summary = !loaded || searching
-    ? 'جارٍ التحميل…'
+    ? t('جارٍ التحميل…')
     : medicine
-      ? `${visible.length} صيدلية لديها ${medicine.name} · ${openVisible} مفتوحة`
-      : `${visible.length} صيدلية مسجّلة`
+      ? t('{n} صيدلية لديها {med} · {open} مفتوحة', { n: visible.length, med: medicine.name, open: openVisible })
+      : t('{n} صيدلية مسجّلة', { n: visible.length })
 
   return (
     <div className="relative h-svh overflow-hidden" style={{ '--bar-h': `${barH}px` } as CSSProperties}>
@@ -277,19 +279,20 @@ export default function Citizen() {
             <Logo />
             <p className="text-3xl font-bold leading-none tracking-tight">دوائي</p>
             <span className="ms-auto inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white ring-1 ring-inset ring-white/20">
-              <span className="live-dot" aria-hidden /> مباشر
+              <span className="live-dot" aria-hidden /> {t('مباشر')}
             </span>
+            <LangSwitch tone="dark" />
           </div>
           <p aria-live="polite" className="mt-3 flex items-baseline gap-2">
             {loaded ? (
               <span key={openTotal} className="fade-in inline-flex items-baseline gap-2">
                 <span className="text-4xl font-bold leading-none tabular-nums text-accent">{openTotal}</span>
-                <span className="text-base font-semibold">{openPharmaciesNoun(openTotal)}</span>
+                <span className="text-base font-semibold">{openNoun(openTotal)}</span>
               </span>
             ) : (
-              <span className="text-base font-semibold">جارٍ التحميل…</span>
+              <span className="text-base font-semibold">{t('جارٍ التحميل…')}</span>
             )}
-            <span className="text-sm text-white/60">· نواكشوط</span>
+            <span className="text-sm text-white/60">· {t('نواكشوط')}</span>
           </p>
 
           <div className="relative mt-4">
@@ -300,8 +303,8 @@ export default function Citizen() {
               aria-expanded={suggestions.length > 0}
               aria-controls="med-suggestions"
               aria-autocomplete="list"
-              aria-label="ابحث عن دواء"
-              placeholder="ابحث عن دواء… مثلاً Doliprane"
+              aria-label={t('ابحث عن دواء')}
+              placeholder={t('ابحث عن دواء… مثلاً Doliprane')}
               className="h-14 w-full rounded-2xl border-0 bg-white ps-13 pe-12 text-lg font-medium text-fg shadow-[0_8px_24px_-8px_rgb(0_0_0/0.35)] outline-none transition-shadow placeholder:font-normal placeholder:text-fg-muted/80 focus:ring-4 focus:ring-accent/50"
               value={query}
               onChange={(e) => { setQuery(e.target.value); setSuggestOpen(true); if (medicine) selectMedicine(null) }}
@@ -312,7 +315,7 @@ export default function Citizen() {
               }}
             />
             {query && (
-              <button type="button" aria-label="مسح البحث" onClick={clear}
+              <button type="button" aria-label={t('مسح البحث')} onClick={clear}
                 className="absolute inset-y-0 end-3 my-auto grid size-9 place-items-center rounded-full bg-bg text-fg hover:bg-line">
                 <X aria-hidden className="size-4" />
               </button>
@@ -333,21 +336,21 @@ export default function Citizen() {
             </ul>
           )}
           {query.trim() && suggestOpen && suggestions.length === 0 && !medicine && (
-            <p className="bg-surface px-4 py-3 text-sm text-fg-muted">لا يوجد دواء بهذا الاسم في الكتالوج.</p>
+            <p className="bg-surface px-4 py-3 text-sm text-fg-muted">{t('لا يوجد دواء بهذا الاسم في الكتالوج.')}</p>
           )}
         </div>
 
         {liveEvent && (
           <p key={liveEvent.n} role="status"
             className="fade-in mx-auto mt-2 flex w-fit items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-sm font-medium shadow-[0_1px_3px_rgb(28_28_26/0.06)]">
-            <span className="live-dot" aria-hidden /> {liveEvent.text}
+            <span className="live-dot" aria-hidden /> {t(liveEvent.key, liveEvent.vars)}
           </p>
         )}
       </div>
 
       {/* الـ bottom sheet / اللوحة الجانبية */}
       <section
-        aria-label="قائمة الصيدليات"
+        aria-label={t('قائمة الصيدليات')}
         style={{ height: sheetHeight }}
         className={`absolute inset-x-0 bottom-0 z-10 flex flex-col rounded-t-3xl border-t border-line bg-bg shadow-[0_-18px_48px_-12px_rgb(10_61_43/0.45),0_-2px_8px_rgb(10_61_43/0.12)] lg:inset-x-auto lg:start-3 lg:bottom-3 lg:top-[calc(var(--bar-h)+24px)] lg:w-[400px] lg:rounded-3xl lg:border lg:shadow-[0_18px_48px_-12px_rgb(10_61_43/0.45)] ${
           dragH === null ? 'transition-[height] duration-300 ease-out' : ''
@@ -362,7 +365,7 @@ export default function Citizen() {
         >
           <button
             type="button"
-            aria-label={expanded ? 'طيّ القائمة' : 'توسيع القائمة'}
+            aria-label={expanded ? t('طيّ القائمة') : t('توسيع القائمة')}
             aria-expanded={expanded}
             onClick={(e) => { if (e.detail === 0) setExpanded((x) => !x) /* لوحة المفاتيح فقط؛ اللمس يمرّ عبر pointerup */ }}
             className="mx-auto mb-3 block h-1.5 w-12 rounded-full bg-fg-muted/30 lg:hidden"
@@ -380,12 +383,12 @@ export default function Citizen() {
         <div ref={listRef} className="relative min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-3 pb-6">
           {loaded && !searching && medicine && openVisible === 0 && (
             <p className="rise rounded-xl border border-line bg-surface p-4 text-fg-muted">
-              لا توجد صيدلية مفتوحة فيها هذا الدواء الآن.
-              {visible.length > 0 && ' هذه صيدليات مغلقة لديها الدواء:'}
+              {t('لا توجد صيدلية مفتوحة فيها هذا الدواء الآن.')}
+              {visible.length > 0 && t(' هذه صيدليات مغلقة لديها الدواء:')}
             </p>
           )}
           {loaded && !medicine && visible.length === 0 && (
-            <p className="rounded-xl border border-line bg-surface p-4 text-fg-muted">لا توجد صيدليات مسجّلة بعد.</p>
+            <p className="rounded-xl border border-line bg-surface p-4 text-fg-muted">{t('لا توجد صيدليات مسجّلة بعد.')}</p>
           )}
 
           {visible.map((p, i) => (
