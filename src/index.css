@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
+
+@theme {
+  --color-bg: #F7F7F5;
+  --color-surface: #FFFFFF;
+  --color-line: #E4E4E0;
+  --color-fg: #1C1C1A;
+  --color-fg-muted: #5F5F5A;
+  --color-primary: #0F5A3F;
+  --color-accent: #3DBE8B;
+  --color-open: #1E7A46;
+  --color-closed: #B42318;
+
+  --font-sans: "IBM Plex Sans Arabic", system-ui, sans-serif;
+}
+
+html {
+  background-color: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+}
