@@ -23,7 +23,7 @@ export default function LocationPicker({
 
   useEffect(() => {
     if (!el.current) return
-    const m = L.map(el.current, { center: NOUAKCHOTT, zoom: 12 })
+    const m = L.map(el.current, { center: NOUAKCHOTT, zoom: 13 })
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; OpenStreetMap',

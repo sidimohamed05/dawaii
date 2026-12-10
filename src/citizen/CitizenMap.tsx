@@ -31,7 +31,7 @@ export default function CitizenMap({
 
   useEffect(() => {
     if (!el.current) return
-    const m = L.map(el.current, { center: NOUAKCHOTT, zoom: 12, zoomControl: false })
+    const m = L.map(el.current, { center: NOUAKCHOTT, zoom: 13, zoomControl: false })
     L.control.zoom({ position: 'bottomleft' }).addTo(m)
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
@@ -72,8 +72,10 @@ export default function CitizenMap({
     const m = map.current
     const list = latest.current.pharmacies
     if (!m || list.length === 0) return
-    if (list.length === 1) m.setView([list[0].lat, list[0].lng], 15)
-    else m.fitBounds(L.latLngBounds(list.map((p) => [p.lat, p.lng])), { padding: [48, 48], maxZoom: 15 })
+    // بدون بحث: لا نقترب أكثر من مستوى المدينة
+    const maxZoom = fitKey.startsWith('all:') ? 13 : 15
+    if (list.length === 1) m.setView([list[0].lat, list[0].lng], maxZoom)
+    else m.fitBounds(L.latLngBounds(list.map((p) => [p.lat, p.lng])), { padding: [48, 48], maxZoom })
   }, [fitKey])
 
   // التمركز على الصيدلية المختارة من القائمة

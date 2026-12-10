@@ -24,9 +24,9 @@ html {
   font-family: var(--font-sans);
 }
 
-/* خريطة رمادية باهتة: البيانات (العلامات) تبقى ملوّنة */
+/* خريطة رمادية هادئة لكن مقروءة: العلامات تبقى ملوّنة */
 .map-muted .leaflet-tile-pane {
-  filter: grayscale(1) contrast(0.85) brightness(1.08) opacity(0.7);
+  filter: grayscale(0.9) contrast(1.15) brightness(0.96);
 }
 .map-muted {
   cursor: crosshair;
